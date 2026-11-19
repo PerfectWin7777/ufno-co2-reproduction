@@ -4,9 +4,9 @@ from loguru import logger
 
 
 class SpectralConv3d(nn.Module):
-    """Couche de convolution spectrale 3D (branche Fourier du FNO / U-FNO).
+    """3D spectral convolution layer (Fourier branch of FNO / U-FNO).
 
-    Correspond à l'opération : F^{-1}( R * F(v) ) sur les modes basses fréquences.
+    Corresponds to F^{-1}(R * F(v)) on the low-frequency modes.
     """
 
     def __init__(
@@ -20,14 +20,14 @@ class SpectralConv3d(nn.Module):
         super().__init__()
         self.in_channels = in_channels
         self.out_channels = out_channels
-        self.modes1 = modes1  # Modes gardés selon Z (profondeur)
-        self.modes2 = modes2  # Modes gardés selon R (rayon)
-        self.modes3 = modes3  # Modes gardés selon T (temps)
+        self.modes1 = modes1  # Modes retained along Z (depth)
+        self.modes2 = modes2  # Modes retained along R (radius)
+        self.modes3 = modes3  # Modes retained along T (time)
 
         scale = 1.0 / (in_channels * out_channels)
         shape = (in_channels, out_channels, modes1, modes2, modes3)
 
-        # Les 4 coins de basses fréquences dans l'espace de Fourier 3D (tenseur R, Éq. 10)
+        # The 4 low-frequency corners in 3D Fourier space (R tensor, Eq. 10)
         self.weights1 = nn.Parameter(scale * torch.rand(shape, dtype=torch.cfloat))
         self.weights2 = nn.Parameter(scale * torch.rand(shape, dtype=torch.cfloat))
         self.weights3 = nn.Parameter(scale * torch.rand(shape, dtype=torch.cfloat))
@@ -35,17 +35,17 @@ class SpectralConv3d(nn.Module):
 
     @staticmethod
     def compl_mul3d(input_ft: torch.Tensor, weights: torch.Tensor) -> torch.Tensor:
-        """Multiplication complexe entre canaux pour chaque fréquence (Équation 10)."""
+        """Complex channel-wise multiplication for each frequency (Equation 10)."""
         # (batch, in_c, x, y, z) * (in_c, out_c, x, y, z) -> (batch, out_c, x, y, z)
         return torch.einsum("bixyz,ioxyz->boxyz", input_ft, weights)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         batch_size, _, size_z, size_r, size_t = x.shape
 
-        # 1. Passer dans l'espace des fréquences 3D (F)
+        # 1. Transform into 3D frequency space (F)
         x_ft = torch.fft.rfftn(x, dim=[-3, -2, -1])
 
-        # 2. Spectre de sortie vide (les hautes fréquences restent à 0 = troncature)
+        # 2. Empty output spectrum (high frequencies remain zero = truncation)
         out_ft = torch.zeros(
             batch_size,
             self.out_channels,
@@ -56,24 +56,24 @@ class SpectralConv3d(nn.Module):
             device=x.device,
         )
 
-        # 3. Multiplier uniquement les 4 coins basses fréquences par les poids appris R
+        # 3. Multiply only the 4 low-frequency corners by the learned weights R
         m1, m2, m3 = self.modes1, self.modes2, self.modes3
         out_ft[:, :, :m1, :m2, :m3] = self.compl_mul3d(x_ft[:, :, :m1, :m2, :m3], self.weights1)
         out_ft[:, :, -m1:, :m2, :m3] = self.compl_mul3d(x_ft[:, :, -m1:, :m2, :m3], self.weights2)
         out_ft[:, :, :m1, -m2:, :m3] = self.compl_mul3d(x_ft[:, :, :m1, -m2:, :m3], self.weights3)
         out_ft[:, :, -m1:, -m2:, :m3] = self.compl_mul3d(x_ft[:, :, -m1:, -m2:, :m3], self.weights4)
 
-        # 4. Revenir dans l'espace géologique réel (F^{-1})
+        # 4. Transform back to the physical geological space (F^{-1})
         x_out = torch.fft.irfftn(out_ft, s=(size_z, size_r, size_t))
         return x_out
 
 
 if __name__ == "__main__":
-    # Test unitaire local sur CPU avec les vraies dimensions de U-FNO : (Batch=2, C=36, Z=96, R=200, T=24)
+    # Local CPU unit test using the real U-FNO dimensions: (Batch=2, C=36, Z=96, R=200, T=24)
     layer = SpectralConv3d(in_channels=36, out_channels=36, modes1=10, modes2=10, modes3=10)
     x_dummy = torch.randn(2, 36, 96, 200, 24)
     y_dummy = layer(x_dummy)
 
     n_params = sum(p.numel() for p in layer.parameters())
-    logger.success(f"Entrée : {tuple(x_dummy.shape)} -> Sortie : {tuple(y_dummy.shape)}")
-    logger.info(f"Paramètres complexes appris dans cette couche : {n_params:,}")
+    logger.success(f"Input: {tuple(x_dummy.shape)} -> Output: {tuple(y_dummy.shape)}")
+    logger.info(f"Learned complex parameters in this layer: {n_params:,}")

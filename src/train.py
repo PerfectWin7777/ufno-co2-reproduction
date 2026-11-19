@@ -14,12 +14,12 @@ from .model import UFNO3d
 
 
 def load_hf_data(mode: str, repo_id: str, cache_dir: Path) -> tuple[UFNODataset, Subset, Subset, Subset | None]:
-    """Télécharge les données depuis Hugging Face et prépare les splits Train / Val / Test."""
+    """Download the data from Hugging Face and prepare the Train / Val / Test splits."""
     from huggingface_hub import hf_hub_download
 
     cache_dir.mkdir(parents=True, exist_ok=True)
     if mode == "lite":
-        logger.info("Chargement de lite_dataset (10 cas) depuis Hugging Face...")
+        logger.info("Loading lite_dataset (10 cases) from Hugging Face...")
         pa = hf_hub_download(repo_id, "lite_dataset/sg_val_a_lite10.pt", repo_type="dataset", local_dir=str(cache_dir))
         pu = hf_hub_download(repo_id, "lite_dataset/sg_val_u_lite10.pt", repo_type="dataset", local_dir=str(cache_dir))
         a_data = torch.load(pa, map_location="cpu", weights_only=True)
@@ -27,7 +27,7 @@ def load_hf_data(mode: str, repo_id: str, cache_dir: Path) -> tuple[UFNODataset,
         full_ds = UFNODataset(a_data, u_data)
         return full_ds, Subset(full_ds, range(0, 8)), Subset(full_ds, range(8, 10)), None
 
-    logger.info("Chargement du dataset compact (500 cas) depuis Hugging Face...")
+    logger.info("Loading the compact dataset (500 cases) from Hugging Face...")
     pa = hf_hub_download(repo_id, "val/sg_val_a_compact.pt", repo_type="dataset", local_dir=str(cache_dir))
     pu = hf_hub_download(repo_id, "val/sg_val_u.pt", repo_type="dataset", local_dir=str(cache_dir))
     a_data = torch.load(pa, map_location="cpu", weights_only=True)
@@ -86,7 +86,7 @@ def evaluate(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Entraînement FNO vs U-FNO sur CO2 (SG)")
+    parser = argparse.ArgumentParser(description="FNO vs. U-FNO training on CO2 (SG)")
     parser.add_argument("--arch", choices=["fno", "ufno"], default="ufno")
     parser.add_argument("--mode", choices=["lite", "full"], default="lite")
     parser.add_argument("--epochs", type=int, default=5)
@@ -143,7 +143,7 @@ def main() -> None:
     elapsed = time.time() - t0
     with open(f"logs/history_{args.arch}_{args.mode}.json", "w") as f:
         json.dump(history, f, indent=2)
-    logger.success(f"Terminé en {elapsed:.1f}s ! Meilleure val_loss={best_val_loss:.4f}")
+    logger.success(f"Completed in {elapsed:.1f}s! Best val_loss={best_val_loss:.4f}")
 
 
 if __name__ == "__main__":
