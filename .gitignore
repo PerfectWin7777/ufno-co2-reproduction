@@ -13,6 +13,7 @@ __pycache__/
 
 # Données scientifiques lourdes (gérées sur Hugging Face / Kaggle)
 data/
+!docs/blog/data/
 *.pt
 *.pth
 *.ckpt
