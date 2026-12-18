@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ufno-co2"
+version = "0.2.0"
+description = "Reproduction of U-FNO (Wen et al., 2022) for CO2 plume and pressure prediction"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.1",
+    "numpy",
+    "loguru",
+    "matplotlib",
+    "huggingface_hub",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+ufno-train = "ufno_co2.train:main"
+ufno-evaluate = "ufno_co2.evaluate:main"
+
+[tool.setuptools]
+packages = ["ufno_co2"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

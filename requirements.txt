@@ -1,0 +1,6 @@
+torch>=2.1
+numpy
+loguru
+matplotlib
+huggingface_hub
+pytest

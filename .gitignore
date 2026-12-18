@@ -27,3 +27,9 @@ data/
 
 # Poids de modèles entraînés
 checkpoints/
+# Training runs and evaluation outputs
+runs/
+eval/
+*.tmp
+*.egg-info/
+.pytest_cache/
