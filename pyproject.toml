@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,6 +7,9 @@ name = "ufno-co2"
 version = "0.2.0"
 description = "Reproduction of U-FNO (Wen et al., 2022) for CO2 plume and pressure prediction"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Winter Tony" }]
 requires-python = ">=3.10"
 dependencies = [
     "torch>=2.1",

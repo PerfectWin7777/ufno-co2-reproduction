@@ -220,9 +220,15 @@ docs/               ARCHITECTURE.md
 
 ## License
 
-This repository has no license file yet. It is a reimplementation: no file
-from the official repository (CC BY-NC-ND 4.0) is included. The tests and the weight converter
-only read a separate clone of it on your machine.
+The code in this repository is released under the [MIT License](LICENSE),
+copyright (c) 2026 Winter Tony.
+
+It is a reimplementation: no file from the official repository
+([gegewen/ufno](https://github.com/gegewen/ufno), CC BY-NC-ND 4.0) is included.
+The tests and the weight converter only read a separate clone of it on your
+machine. The MIT License covers this code only. The authors' dataset, their
+pretrained weights and their own code keep the terms their authors set, so
+check those terms before you redistribute them or use them commercially.
 
 If you use this work, cite the original paper:
 
