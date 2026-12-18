@@ -17,6 +17,9 @@ evaluation pipeline before spending any GPU time.
 
 A detailed walk-through of the model and the pipeline is in
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+A longer explainer, from the greenhouse effect to U-FNO with the equations step by
+step, is in [docs/blog/ufno-co2-explained.md](docs/blog/ufno-co2-explained.md). Its
+figures are redrawn by `python scripts/make_blog_figures.py`.
 
 ## What is in this version
 
